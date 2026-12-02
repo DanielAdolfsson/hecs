@@ -1,5 +1,7 @@
 use crate::alloc::vec::Vec;
-use core::any::{type_name, TypeId};
+#[cfg(debug_assertions)]
+use core::any::type_name;
+use core::any::TypeId;
 use core::ptr::NonNull;
 use core::{fmt, mem};
 
@@ -125,7 +127,11 @@ pub struct MissingComponent(&'static str);
 impl MissingComponent {
     /// Construct an error representing a missing `T`
     pub fn new<T: Component>() -> Self {
-        Self(type_name::<T>())
+        #[cfg(debug_assertions)]
+        let name = type_name::<T>();
+        #[cfg(not(debug_assertions))]
+        let name = "unnamed";
+        Self(name)
     }
 }
 

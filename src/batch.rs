@@ -2,8 +2,10 @@ use crate::alloc::{
     alloc::{alloc, dealloc},
     collections::BinaryHeap,
 };
+#[cfg(debug_assertions)]
+use core::any::type_name;
 use core::{
-    any::{type_name, TypeId},
+    any::TypeId,
     fmt,
     mem::MaybeUninit,
     slice,
@@ -91,7 +93,10 @@ impl ColumnBatchBuilder {
         let fill_storage = self.fill.get(&TypeId::of::<T>()).unwrap();
         let fill = fill_storage.swap(u32::MAX, Ordering::Acquire);
         if fill == u32::MAX {
+            #[cfg(debug_assertions)]
             panic!("another {} writer still exists", type_name::<T>());
+            #[cfg(not(debug_assertions))]
+            panic!("another component writer still exists");
         }
         Some(BatchWriter {
             fill_storage,

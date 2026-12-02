@@ -1,7 +1,9 @@
 use crate::alloc::alloc::{alloc, dealloc, Layout};
 use crate::alloc::boxed::Box;
 use crate::alloc::{vec, vec::Vec};
-use core::any::{type_name, TypeId};
+#[cfg(debug_assertions)]
+use core::any::type_name;
+use core::any::TypeId;
 use core::fmt;
 use core::hash::{BuildHasher, BuildHasherDefault, Hasher};
 use core::ops::{Deref, DerefMut};
@@ -122,7 +124,10 @@ impl Archetype {
         assert_eq!(self.types[state].id, TypeId::of::<T>());
 
         if !self.data[state].state.borrow() {
+            #[cfg(debug_assertions)]
             panic!("{} already borrowed uniquely", type_name::<T>());
+            #[cfg(not(debug_assertions))]
+            panic!("component already borrowed uniquely");
         }
     }
 
@@ -136,7 +141,10 @@ impl Archetype {
         assert_eq!(self.types[state].id, TypeId::of::<T>());
 
         if !self.data[state].state.borrow_mut() {
+            #[cfg(debug_assertions)]
             panic!("{} already borrowed", type_name::<T>());
+            #[cfg(not(debug_assertions))]
+            panic!("component already borrowed");
         }
     }
 
